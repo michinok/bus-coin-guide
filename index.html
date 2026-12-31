@@ -73,7 +73,7 @@ select:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-
 .stops li.goal::before{border-color:var(--ink)}
 .togo{margin-top:12px;padding:14px;border-radius:12px;background:var(--sel);color:var(--selt);font-weight:900;font-size:1.3rem;text-align:center}
 input[type=range]{width:100%;margin-top:10px;accent-color:var(--accent)}
-</style></head><body><main>
+.stops li.next{opacity:1;font-weight:900}.stops li.next::before{background:var(--ink);border-color:var(--ink)}.stops li.next::after{content:"NEXT";margin-left:8px;font-size:.7rem;padding:2px 6px;border-radius:6px;background:var(--accent);color:#fff}</style></head><body><main>
 <h1>Kumamoto bus fare</h1>
 <p class="sub">Sankō Bus, cash. Type a stop name in English or Japanese.</p>
 <label for="from">I got on at</label><div class="cb"><input id="from" autocomplete="off" role="combobox" aria-controls="fl"><ul id="fl" role="listbox" hidden></ul></div>
@@ -130,8 +130,8 @@ function trip(){
  el.innerHTML='<h2>Where are we?</h2><div class="togo" id="togo"></div><ul class="stops" id="stops"></ul><button class="btn gps" id="gps">Use my location (GPS)</button><p class="note" id="gnote">Or drag to try the demo:</p><input type="range" id="sl" min="0" max="'+(n-1)+'" value="0" aria-label="Demo position"><p class="note">Approximate. Always check the display on the bus.</p>';
  var ul=document.getElementById("stops"),tg=document.getElementById("togo");
  function draw(){ul.innerHTML="";s.forEach(function(i,k){var li=document.createElement("li");li.textContent=lab(i);
-  if(k===cur)li.className="now";else if(k===n-1)li.className="goal";ul.appendChild(li);if(k===cur)li.scrollIntoView({block:"nearest"})});
-  var r=n-1-cur;tg.textContent=r===0?"This is your stop!":(r===1?"1 stop to go (next stop)":r+" stops to go")}
+  var c="";if(k===cur)c="now";if(k===cur+1&&cur<n-1)c+=" next";if(k===n-1)c+=" goal";li.className=c;ul.appendChild(li);if(k===Math.min(cur+1,n-1))li.scrollIntoView({block:"nearest"})});
+  var r=n-1-cur;tg.textContent=r===0?"This is your stop!":"Next: "+lab(s[cur+1])+" · "+(r===1?"1 stop to go":r+" stops to go")}
  function d(a,b){var R=6371000,x=(b[1]-a[1])*Math.PI/180*Math.cos((a[0]+b[0])*Math.PI/360),y=(b[0]-a[0])*Math.PI/180;return R*Math.sqrt(x*x+y*y)}
  document.getElementById("sl").oninput=function(){cur=+this.value;draw()};
  document.getElementById("gps").onclick=function(){
@@ -140,9 +140,9 @@ function trip(){
   if(!navigator.geolocation){g.textContent="GPS is not available on this device.";return}
   this.textContent="Stop GPS";
   watchId=navigator.geolocation.watchPosition(function(p){var me=[p.coords.latitude,p.coords.longitude],bk=0,bd=1e12;
-   s.forEach(function(i,k){var x=d(me,C[i]);if(x<bd){bd=x;bk=k}});
+   var ky=Math.cos(me[0]*Math.PI/180),best=1e12;for(var k=0;k<n-1;k++){var a=C[s[k]],b=C[s[k+1]],ax=(a[1]-me[1])*ky,ay=a[0]-me[0],bx=(b[1]-me[1])*ky,by=b[0]-me[0],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0,px=ax+t*dx,py=ay+t*dy,q=Math.sqrt(px*px+py*py)*111320;if(q<best){best=q;bk=k;if(d(me,b)<40)bk=k+1}}if(d(me,C[s[n-1]])<40)bk=n-1;bd=best;
    if(bd>800){g.textContent="Your position is far from this route ("+Math.round(bd)+" m).";return}
-   cur=bk;document.getElementById("sl").value=cur;g.textContent="Nearest stop: "+Math.round(bd)+" m away (approximate).";draw()},
+   cur=bk;document.getElementById("sl").value=cur;g.textContent="Position matched to the route ("+Math.round(bd)+" m off, approximate).";draw()},
    function(){g.textContent="Could not get your location. Please allow location access.";},{enableHighAccuracy:true,maximumAge:5000});
  };
  draw();
