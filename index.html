@@ -117,7 +117,7 @@ function show(){
  h+='</div><div class="row"><button class="btn main" id="yes">Yes, I have them</button><button class="btn" id="no">No</button></div><div id="res"></div><div id="trip"></div>';
  out.innerHTML=h;var res=document.getElementById("res");trip();
  document.getElementById("yes").onclick=function(){res.innerHTML='<div class="ok">Great. Pay this when you get off.</div><div class="show"><div class="jp">'+esc(N[B][0])+'\u3067\u964d\u308a\u307e\u3059\u3002</div><div class="en">Show this to the driver</div></div>'};
- document.getElementById("no").onclick=function(){res.innerHTML='<p class="note">No problem. Show your \u00a51,000 bill to the driver and say:</p><div class="show"><div class="bill" style="margin:0 auto 12px">\u00a51,000</div><div class="jp">\u4e21\u66ff\u3092\u304a\u9858\u3044\u3057\u307e\u3059\u3002</div><div class="en">Ry\u014dgae o onegaishimasu. (Please change this.)</div></div>'};
+ document.getElementById("no").onclick=function(){res.innerHTML='<p class="note">No problem. Show your \u00a51,000 bill to the driver and say:</p><div class="show"><div class="bill" style="margin:0 auto 12px">\u00a51,000</div><div class="jp">\u4e21\u66ff\u3092\u304a\u9858\u3044\u3057\u307e\u3059\u3002</div><div class="en">Ry\u014dgae o onegaishimasu. (Please change this.)</div></div><button class="btn main" id="say" style="margin-top:10px;width:100%;flex:none">\u25b6 Play in Japanese</button><p class="note">Turn up the volume.</p>';document.getElementById("say").onclick=speak};
 }
 cf(0);
 </script><script>
@@ -146,5 +146,13 @@ function trip(){
    function(){g.textContent="Could not get your location. Please allow location access.";},{enableHighAccuracy:true,maximumAge:5000});
  };
  draw();
+}
+
+function speak(){
+ var b=document.getElementById("say");
+ if(!window.speechSynthesis){b.textContent="Audio is not supported on this device";return}
+ var u=new SpeechSynthesisUtterance("\u4e21\u66ff\u3092\u304a\u9858\u3044\u3057\u307e\u3059\u3002");u.lang="ja-JP";u.rate=0.9;
+ var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.indexOf("ja")===0})[0];if(v)u.voice=v;
+ speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 </script></body></html>
